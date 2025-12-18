@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Smart City Issue Reporting</title>
+<style>
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    margin: 0;
+    padding: 20px;
+    min-height: 100vh;
+    color: #333;
+}
+.container {
+    max-width: 800px;
+    margin: 0 auto;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 15px;
+    padding: 30px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+h1 {
+    text-align: center;
+    color: #4a5568;
+    margin-bottom: 30px;
+    font-size: 2.5em;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+}
+h1::before {
+    content: "🏙️ ";
+}
+form {
+    background: #f8f9fa;
+    padding: 25px;
+    margin: 20px 0;
+    border-radius: 10px;
+    border: 1px solid #e9ecef;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+}
+input, select, textarea {
+    width: 100%;
+    margin: 10px 0;
+    padding: 12px;
+    border: 2px solid #e1e5e9;
+    border-radius: 8px;
+    font-size: 16px;
+    transition: border-color 0.3s ease;
+}
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+button {
+    width: 100%;
+    margin: 15px 0;
+    padding: 12px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 18px;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+}
+.issue {
+    background: white;
+    padding: 20px;
+    margin: 15px 0;
+    border-radius: 10px;
+    border-left: 4px solid #667eea;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    transition: transform 0.2s ease;
+}
+.issue:hover {
+    transform: translateY(-2px);
+}
+.issue b {
+    color: #667eea;
+    font-size: 1.2em;
+}
+.issue small {
+    color: #718096;
+    font-style: italic;
+}
+#issues {
+    margin-top: 30px;
+}
+@media (max-width: 768px) {
+    .container {
+        padding: 20px;
+    }
+    h1 {
+        font-size: 2em;
+    }
+    form, .issue {
+        width: 100%;
+    }
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Smart City Issue Reporting</h1>
+
+
+<form id="issueForm">
+<input type="text" placeholder="Your Name" id="name" required />
+<input type="text" placeholder="Location" id="location" required />
+<select id="category">
+<option>Road</option>
+<option>Water</option>
+<option>Electricity</option>
+<option>Garbage</option>
+<option>Other</option>
+</select>
+<textarea placeholder="Issue Description" id="description"></textarea>
+<button type="submit">Report Issue</button>
+</form>
+
+
+<div id="issues"></div>
+
+
+<script>
+async function loadIssues() {
+const res = await fetch('/api/issues');
+const data = await res.json();
+const div = document.getElementById('issues');
+div.innerHTML = '';
+data.forEach(i => {
+div.innerHTML += `
+<div class="issue">
+<b>${i.category}</b> - ${i.description}<br>
+<small>${i.location} | Status: ${i.status}</small>
+</div>`;
+});
+}
+
+
+loadIssues();
+
+
+const form = document.getElementById('issueForm');
+form.addEventListener('submit', async (e) => {
+e.preventDefault();
+await fetch('/api/issues/add', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({
+name: name.value,
+location: location.value,
+category: category.value,
+description: description.value
+})
+});
+form.reset();
+loadIssues();
+});
+</script>
+</div>
+</body>
+</html>
